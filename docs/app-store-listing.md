@@ -152,9 +152,8 @@ consommation :
   publiées), pas la vitesse.
 - Une vérification d'âge réelle a été ajoutée : une date de naissance est demandée à
   l'inscription et l'accès est refusé sous 18 ans.
-- Un message de modération explicite (« L'abus d'alcool est dangereux pour la santé, à
-  consommer avec modération. Réservé aux 18 ans et plus. ») est affiché à l'inscription et
-  avant chaque publication.
+- Un message de modération explicite rappelant la restriction 18+ et invitant à la
+  consommation responsable est affiché à l'inscription et avant chaque publication.
 
 Point à surveiller si le rejet est reconduit : la durée de chaque vidéo reste visible en
 texte discret (comme la date ou le lieu) sur les fiches, et l'onglet « Recherche » propose
@@ -162,8 +161,7 @@ un tri par ce critère parmi d'autres (date, alphabétique). Si Apple maintient 
 pointant spécifiquement ce point, la seule option restante est de retirer aussi l'affichage
 et le tri par temps — <À DÉCIDER selon le retour d'Apple>.
 
-Note : Yermat est une app sociale de partage de vidéos entre amis dans des bars, réservée
-aux 18+.
+Note : Yermat est une app sociale de partage de courtes vidéos entre amis, réservée aux 18+.
 ```
 - **Contact Information** : `<Prénom> <Nom>`, `<téléphone>`, `<email>`
 

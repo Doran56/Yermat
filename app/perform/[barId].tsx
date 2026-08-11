@@ -31,6 +31,21 @@ const RULES = [
   'Arrête la vidéo (en gardant le bras dans le dos)',
 ];
 
+// Cible de compression explicite plutôt que 'auto' : la taille de sortie devient
+// prévisible. Alignée sur le `videoQuality="720p"` de la capture et sur le
+// `scale=1280:-2` de scripts/backfill_compress_videos.mjs.
+const COMPRESSION_OPTIONS = {
+  compressionMethod: 'manual' as const,
+  maxSize: 1280,
+  bitrate: 1_200_000,
+};
+
+// Plafond au-delà duquel un clip est considéré anormalement lourd. Le quota
+// d'egress Supabase est consommé à *chaque visionnage*, pas une seule fois à
+// l'upload : un fichier 10x trop gros coûte 10x plus à chaque lecture. Même
+// seuil que le script de backfill.
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+
 export default function PerformScreen() {
   const { barId } = useLocalSearchParams<{ barId: string }>();
   const router = useRouter();
@@ -158,17 +173,42 @@ export default function PerformScreen() {
         // Recompresse le clip localement avant l'upload (le fichier caméra brut
         // est bien plus lourd que nécessaire pour un feed mobile).
         let compressedUri = finalUri;
+        let compressionApplied = false;
         try {
           // Import paresseux : react-native-compressor throw au chargement du module
           // quand le natif NitroModules est absent (Expo Go, ou binaire buildé avant
           // l'ajout de la dépendance). Un import statique rendrait l'écran impossible
           // à ouvrir au lieu de simplement désactiver la compression.
           const { Video: VideoCompressor } = require('react-native-compressor');
-          compressedUri = await VideoCompressor.compress(finalUri, {
-            compressionMethod: 'auto',
-          });
+          compressedUri = await VideoCompressor.compress(finalUri, COMPRESSION_OPTIONS);
+          compressionApplied = true;
         } catch (compressionErr) {
-          console.warn('[handlePublish] Compression indisponible, upload du fichier brut :', compressionErr);
+          console.error(
+            '[handlePublish] Compression INDISPONIBLE (natif react-native-compressor absent ' +
+              'de ce build) — upload du fichier caméra brut, coûteux en egress :',
+            compressionErr,
+          );
+        }
+
+        // Ne jamais laisser passer un fichier hors-norme sans trace : c'est ce
+        // qui avait fait exploser le quota d'egress. On publie quand même (on ne
+        // jette pas la vidéo de l'utilisateur), mais l'anomalie devient visible.
+        const uploadInfo = await FileSystem.getInfoAsync(compressedUri);
+        const uploadBytes = uploadInfo.exists ? uploadInfo.size ?? 0 : 0;
+        if (uploadBytes > MAX_UPLOAD_BYTES) {
+          console.error(
+            `[handlePublish] Clip anormalement lourd : ${(uploadBytes / 1024 / 1024).toFixed(1)} Mo ` +
+              `(plafond ${MAX_UPLOAD_BYTES / 1024 / 1024} Mo, compression ` +
+              `${compressionApplied ? 'appliquée' : 'INDISPONIBLE'}). ` +
+              'Ce coût est payé à chaque visionnage.',
+          );
+          if (!compressionApplied) {
+            Alert.alert(
+              'Vidéo non optimisée',
+              "Ta vidéo a été publiée, mais elle n'a pas pu être compressée sur cet appareil. " +
+                'Mets à jour l’app pour éviter que ça se reproduise.',
+            );
+          }
         }
 
         const ext = compressedUri.split('.').pop() ?? 'mp4';
