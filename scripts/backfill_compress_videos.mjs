@@ -303,12 +303,22 @@ async function main() {
     .from('performances')
     .select('id, user_id, video_url, thumbnail_url')
     .not('video_url', 'is', null)
-    // Garde-fou : sans ce filtre, une seconde exécution retéléchargerait et
-    // recompresserait tout le corpus déjà traité.
-    .is('thumbnail_url', null)
     .order('created_at', { ascending: true });
 
-  if (ONLY_ID) query = query.eq('id', ONLY_ID);
+  if (ONLY_ID) {
+    // --only cible une performance précise et explicite : on ne lui applique
+    // pas le garde-fou "thumbnail_url IS NULL" ci-dessous, sans quoi une vidéo
+    // déjà backfillée pour sa miniature (donc ayant déjà thumbnail_url) mais
+    // toujours trop lourde ne serait jamais recompressée. Vérifié le 11/08/2026 :
+    // 16 des 17 vidéos > 3 Mo en production ont déjà une miniature.
+    query = query.eq('id', ONLY_ID);
+  } else {
+    // Garde-fou pour les runs en masse (sans --only) : sans ce filtre, une
+    // exécution complète retéléchargerait et recompresserait tout le corpus
+    // déjà traité. N'a d'effet que quand thumbnail_url est le seul signal
+    // disponible pour savoir ce qui a déjà été backfillé.
+    query = query.is('thumbnail_url', null);
+  }
 
   const { data: perfs, error } = await query;
   if (error) throw error;
