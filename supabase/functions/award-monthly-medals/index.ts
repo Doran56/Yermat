@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     // Fetch all approved public performances for the previous month
     const { data: performances, error: perfError } = await supabase
       .from("performances")
-      .select("id, user_id, bar_id, challenge_type_id")
+      .select("id, user_id, bar_id, challenge_type_id, created_at")
       .eq("status", "approved")
       .eq("visibility", "public")
       .gte("created_at", monthStart)
@@ -52,16 +52,20 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Médailles basées sur la participation (nombre de Yermats publiés), jamais
-    // sur la vitesse/quantité consommée — voir Guideline 5 (Legal) d'Apple.
-    // Helper: classe les utilisateurs par nombre de publications décroissant
+    // Médailles basées sur la RÉGULARITÉ : nombre de jours distincts du mois où
+    // l'utilisateur a posté au moins un Yermat. Poster plusieurs fois le même jour
+    // ne rapporte rien de plus, et ni la vitesse ni la quantité bue ne comptent
+    // (App Review 1.4.3 / 5 : ne jamais inciter à boire beaucoup ou vite).
     function getTop3(perfs: typeof performances): { user_id: string; count: number }[] {
-      const counts = new Map<string, number>();
+      const daysByUser = new Map<string, Set<string>>();
       for (const p of perfs) {
-        counts.set(p.user_id, (counts.get(p.user_id) ?? 0) + 1);
+        const day = String(p.created_at).slice(0, 10);
+        const days = daysByUser.get(p.user_id) ?? new Set<string>();
+        days.add(day);
+        daysByUser.set(p.user_id, days);
       }
-      return Array.from(counts.entries())
-        .map(([user_id, count]) => ({ user_id, count }))
+      return Array.from(daysByUser.entries())
+        .map(([user_id, days]) => ({ user_id, count: days.size }))
         .sort((a, b) => b.count - a.count)
         .slice(0, 3);
     }
