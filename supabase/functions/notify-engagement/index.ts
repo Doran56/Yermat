@@ -25,8 +25,8 @@ const PROACTIVE_TYPES = [
 type ProactiveType = (typeof PROACTIVE_TYPES)[number];
 
 const PUSH_TITLES: Record<ProactiveType, string> = {
-  winback_friends: "👀 Ça chauffe sans toi",
-  weekend_nudge: "🔥 Le week-end démarre",
+  winback_friends: "💧 Tes amis s’hydratent",
+  weekend_nudge: "💧 Petit rappel hydratation",
 };
 
 // Garde-fous (codés en dur, pas d'UI — décision produit)
@@ -263,8 +263,8 @@ async function buildWinback(supabase: SupabaseClient): Promise<Candidate[]> {
     if (n < 1) continue;
     const body =
       n === 1
-        ? "Un de tes potes a yermaté depuis ta dernière visite 👀"
-        : `${n} perfs de tes potes depuis ta dernière visite 👀`;
+        ? "Un de tes amis a posté un Yermat depuis ta dernière visite 💧"
+        : `${n} Yermats de tes amis depuis ta dernière visite 💧`;
     candidates.push({ userId, type: "winback_friends", body });
   }
   return candidates;
@@ -319,14 +319,14 @@ async function buildWeekend(supabase: SupabaseClient): Promise<Candidate[]> {
   const candidates: Candidate[] = [];
   for (const userId of activeIds) {
     if (postedSet.has(userId)) continue;
-    let body = "Tes potes sont chauds ce soir — à toi de jouer 🍻";
+    let body = "Pense à t’hydrater aujourd’hui — tes amis ont déjà posté leur Yermat 💧";
     const followings = followingsByUser.get(userId) ?? [];
     for (const f of followings) {
       const perf = lastPerfByAuthor.get(f);
       if (perf?.username) {
         body = perf.barName
-          ? `${perf.username} vient de poster au ${perf.barName} 🔥`
-          : `${perf.username} vient de poster 🔥`;
+          ? `${perf.username} vient de poster un Yermat à ${perf.barName} 💧`
+          : `${perf.username} vient de poster un Yermat 💧`;
         break;
       }
     }

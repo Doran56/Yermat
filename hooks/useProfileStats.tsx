@@ -58,7 +58,7 @@ function getCategoryLabel(category: string, barName?: string, challengeName?: st
   if (category === 'gender_male') return '♂️ Hommes';
   if (category === 'gender_female') return '♀️ Femmes';
   if (category.startsWith('challenge_')) return challengeName ? `💧 ${challengeName}` : '💧 Défi';
-  if (category.startsWith('bar_')) return barName ? `📍 ${barName}` : '📍 Bar';
+  if (category.startsWith('bar_')) return barName ? `📍 ${barName}` : '📍 Lieu';
   return category;
 }
 

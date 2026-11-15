@@ -28,8 +28,8 @@ function getNotificationText(notif: NotificationWithDetails): string {
     case 'comment':          return `${actor} a commenté ton Yermat`;
     case 'yermat':           return `${actor} a ajouté une goutte à ton Yermat 💧`;
     case 'new_follower':     return `${actor} commence à te suivre`;
-    case 'rank_beaten':      return `${actor} vient de te détrôner au ${bar} !`;
-    case 'personal_best':    return 'Nouveau record perso ! 🎉';
+    case 'rank_beaten':      return `${actor} a posté un Yermat au ${bar}`;
+    case 'personal_best':    return 'Objectif d’hydratation atteint ! 💧';
     case 'medal_earned':     return 'Tu as gagné une médaille 🏅';
     default:                 return 'Nouvelle notification';
   }

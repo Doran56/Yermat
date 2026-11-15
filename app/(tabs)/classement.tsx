@@ -17,7 +17,7 @@ import { useFollows } from '@/hooks/useFollows';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar } from '@/components/ui/Avatar';
 import { Colors } from '@/constants/colors';
-import { formatRelativeDate, formatTime } from '@/lib/utils';
+import { formatRelativeDate } from '@/lib/utils';
 
 const GENDERS = [
   { key: null, label: 'Mixte' },
@@ -27,9 +27,8 @@ const GENDERS = [
 
 const SORTS: { key: SearchSort; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
   { key: 'date_desc', label: 'Plus récents', icon: 'time-outline' },
-  { key: 'time_asc', label: 'Temps', icon: 'stopwatch-outline' },
   { key: 'username_asc', label: 'Utilisateur A-Z', icon: 'person-outline' },
-  { key: 'barname_asc', label: 'Bar A-Z', icon: 'location-outline' },
+  { key: 'barname_asc', label: 'Lieu A-Z', icon: 'location-outline' },
 ];
 
 function FollowPill({ following, onPress }: { following: boolean; onPress: () => void }) {
@@ -87,7 +86,7 @@ export default function ClassementScreen() {
   const [barId, setBarId] = useState<string | null>(null);
   const [barSearch, setBarSearch] = useState('');
   const [username, setUsername] = useState('');
-  const [sort, setSort] = useState<SearchSort>('time_asc');
+  const [sort, setSort] = useState<SearchSort>('date_desc');
 
   const { data: performances, isLoading, refetch: refetchSearch } = useClassement({
     challengeTypeId, barId: null, gender, username: username.trim() || null, month, sort,
@@ -153,7 +152,7 @@ export default function ClassementScreen() {
         <TextInput
           value={entityQuery}
           onChangeText={setEntityQuery}
-          placeholder="Rechercher un bar ou un utilisateur…"
+          placeholder="Rechercher un lieu ou un utilisateur…"
           placeholderTextColor={Colors.textTertiary}
           style={styles.entitySearchInput}
           autoCapitalize="none"
@@ -199,7 +198,7 @@ export default function ClassementScreen() {
 
           {!!barResults?.length && (
             <View style={styles.entitySection}>
-              <Text style={styles.entitySectionTitle}>Bars</Text>
+              <Text style={styles.entitySectionTitle}>Points d'eau</Text>
               {barResults.map(b => (
                 <TouchableOpacity
                   key={b.id}
@@ -287,7 +286,7 @@ export default function ClassementScreen() {
                     <Text style={styles.listName}>{p.profiles?.username}</Text>
                     <Text style={styles.listBar} numberOfLines={1}>
                       {p.bars?.name ?? '—'} · {p.challenge_types?.name ?? ''}
-                      {p.time_ms > 0 ? ` · ${formatTime(p.time_ms)}` : ''} · {formatRelativeDate(p.created_at)}
+                      {' · '}{formatRelativeDate(p.created_at)}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -424,10 +423,10 @@ export default function ClassementScreen() {
               {/* Bar */}
               {bars.length > 0 && (
                 <View style={[styles.sheetSection, styles.sheetSectionBorder]}>
-                  <Text style={styles.sheetSectionLabel}>Bar</Text>
+                  <Text style={styles.sheetSectionLabel}>Lieu</Text>
                   <TextInput
                     style={styles.searchInput}
-                    placeholder="Filtrer par bar…"
+                    placeholder="Filtrer par lieu…"
                     placeholderTextColor={Colors.textSecondary}
                     value={barSearch}
                     onChangeText={setBarSearch}
@@ -439,7 +438,7 @@ export default function ClassementScreen() {
                       style={[styles.filterChip, barId === null && styles.filterChipActive]}
                     >
                       <Text style={[styles.filterChipText, barId === null && styles.filterChipTextActive]}>
-                        Tous les bars
+                        Tous les lieux
                       </Text>
                     </TouchableOpacity>
                     {filteredBars.map(b => (

@@ -12,8 +12,8 @@ const PUSH_TITLES: Record<NotifType, string> = {
   comment:       '💬 Commentaire',
   yermat:        '💧 Goutte !',
   new_follower:  '👤 Nouvel abonné',
-  rank_beaten:   '⚔️ Détrôné !',
-  personal_best: '🎉 Record perso !',
+  rank_beaten:   '💧 Nouveau Yermat',
+  personal_best: '💧 Objectif atteint',
   medal_earned:  '🏅 Médaille !',
 };
 
@@ -115,8 +115,8 @@ serve(async (req) => {
       comment:       `${actorName} a commenté ton Yermat`,
       yermat:        `${actorName} a ajouté une goutte à ton Yermat 💧`,
       new_follower:  `${actorName} commence à te suivre`,
-      rank_beaten:   `${actorName} vient de te détrôner !`,
-      personal_best: 'Nouveau record perso ! 🎉',
+      rank_beaten:   `${actorName} a posté un nouveau Yermat`,
+      personal_best: 'Tu as atteint ton objectif d’hydratation 💧',
       medal_earned:  'Tu as gagné une médaille 🏅',
     };
 

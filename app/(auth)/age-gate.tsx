@@ -6,7 +6,9 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { Colors } from '@/constants/colors';
 
-const MIN_AGE = 18;
+// Âge minimal pour créer un compte : majorité numérique en France (consentement
+// RGPD sans accord parental). Yermat est une app sociale d'hydratation.
+const MIN_AGE = 15;
 
 function computeAge(birth: Date, now: Date): number {
   let age = now.getFullYear() - birth.getFullYear();
@@ -61,12 +63,12 @@ export default function AgeGateScreen() {
   if (blocked) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.bg, justifyContent: 'center', paddingHorizontal: 24, gap: 16 }}>
-        <Text style={{ fontSize: 40, textAlign: 'center' }}>🔞</Text>
+        <Text style={{ fontSize: 40, textAlign: 'center' }}>💧</Text>
         <Text style={{ color: Colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>
-          Application réservée aux 18 ans et plus
+          Application réservée aux {MIN_AGE} ans et plus
         </Text>
         <Text style={{ color: Colors.textSecondary, fontSize: 14, textAlign: 'center', lineHeight: 20 }}>
-          Yermat est centrée sur des contenus liés à la consommation d'alcool entre adultes.
+          Yermat est un réseau social : il faut avoir au moins {MIN_AGE} ans pour créer un compte.
           Tu ne peux pas continuer avec la date de naissance indiquée.
         </Text>
         <TouchableOpacity
@@ -86,12 +88,12 @@ export default function AgeGateScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24, gap: 20 }}>
-        <Text style={{ fontSize: 36, textAlign: 'center' }}>🔞</Text>
+        <Text style={{ fontSize: 36, textAlign: 'center' }}>🎂</Text>
         <Text style={{ color: Colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>
           Quelle est ta date de naissance ?
         </Text>
         <Text style={{ color: Colors.textSecondary, fontSize: 13, textAlign: 'center', lineHeight: 19 }}>
-          Yermat contient des contenus liés à l'alcool et est réservée aux personnes majeures.
+          Yermat est un réseau social réservé aux personnes de {MIN_AGE} ans et plus.
         </Text>
 
         <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center' }}>
@@ -156,9 +158,6 @@ export default function AgeGateScreen() {
           }
         </TouchableOpacity>
 
-        <Text style={{ color: Colors.textTertiary, fontSize: 11, textAlign: 'center', lineHeight: 16 }}>
-          L'abus d'alcool est dangereux pour la santé, à consommer avec modération.
-        </Text>
       </View>
     </KeyboardAvoidingView>
   );

@@ -15,7 +15,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Colors } from '@/constants/colors';
 import { PerformanceWithDetails } from '@/types/database';
-import { formatRelativeDate, formatTime } from '@/lib/utils';
+import { formatRelativeDate } from '@/lib/utils';
 import { usePerformanceYermats } from '@/hooks/useYermats';
 import { useAuth } from '@/hooks/useAuth';
 import { useFollows } from '@/hooks/useFollows';
@@ -253,7 +253,7 @@ export function FeedCard({ performance, isVisible, shouldLoad, cardHeight, onAut
           {performance.status === 'pending' && <Badge label={status.label} variant="muted" />}
           <Text style={styles.date}>
             {bar?.name ?? '—'} · {challenge?.name ?? ''}
-            {performance.time_ms > 0 ? ` · ${formatTime(performance.time_ms)}` : ''} · {formatRelativeDate(performance.created_at)}
+            {' · '}{formatRelativeDate(performance.created_at)}
           </Text>
         </View>
       </View>

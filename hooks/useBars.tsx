@@ -111,7 +111,7 @@ export function useUpsertBar() {
     },
     onError: (error) => {
       console.error('Failed to upsert bar:', error);
-      console.error("Erreur lors de l'enregistrement du bar");
+      console.error("Erreur lors de l'enregistrement du point d'eau");
     },
   });
 }

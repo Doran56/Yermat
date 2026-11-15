@@ -24,11 +24,10 @@ type Step = 'setup' | 'record' | 'confirm';
 type RecordingPhase = 'idle' | 'recording' | 'stopping';
 
 const RULES = [
-  'Cadre la vidéo sur toi',
-  'Un bras dans le dos, l’autre tient le verre',
+  'Cadre la vidéo sur toi et ta gourde (ou ta bouteille d’eau)',
   'Lance la vidéo',
-  'Bois ton verre',
-  'Arrête la vidéo (en gardant le bras dans le dos)',
+  'Bois ton eau tranquillement, à ton rythme',
+  'Arrête la vidéo quand tu as fini',
 ];
 
 // Cible de compression explicite plutôt que 'auto' : la taille de sortie devient
@@ -332,7 +331,7 @@ export default function PerformScreen() {
             </View>
           ))}
 
-          {/* Message de modération — alcool, pas d'euphémisme */}
+          {/* Rappel bon usage : hydratation régulière, jamais de défi de vitesse */}
           <View style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -342,9 +341,9 @@ export default function PerformScreen() {
             paddingVertical: 10,
             paddingHorizontal: 12,
           }}>
-            <Text style={{ fontSize: 16 }}>🔞</Text>
+            <Text style={{ fontSize: 16 }}>💧</Text>
             <Text style={{ flex: 1, color: Colors.textSecondary, fontSize: 12, lineHeight: 16 }}>
-              Réservé aux 18 ans et plus. L'abus d'alcool est dangereux pour la santé, à consommer avec modération.
+              Yermat n'est pas une course : bois à ton rythme et écoute ton corps. Mieux vaut boire régulièrement dans la journée que beaucoup d'un coup.
             </Text>
           </View>
         </ScrollView>
