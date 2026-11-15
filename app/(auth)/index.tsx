@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import {
   View, Text, KeyboardAvoidingView,
   Platform, TouchableOpacity, ActivityIndicator, ScrollView, Image, Linking,
@@ -16,9 +17,15 @@ export default function EmailScreen() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Apple Guideline 1.2 : acceptation explicite des CGU (EULA) avant toute connexion.
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const handleSend = async () => {
     const trimmed = email.trim().toLowerCase();
+    if (!acceptedTerms) {
+      setError('Accepte les conditions d’utilisation pour continuer');
+      return;
+    }
     if (!trimmed.includes('@')) {
       setError('Adresse email invalide');
       return;
@@ -89,8 +96,32 @@ export default function EmailScreen() {
           />
 
           <TouchableOpacity
+            onPress={() => { setAcceptedTerms(v => !v); setError(null); }}
+            activeOpacity={0.8}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: acceptedTerms }}
+            style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}
+          >
+            <Ionicons
+              name={acceptedTerms ? 'checkbox' : 'square-outline'}
+              size={22}
+              color={acceptedTerms ? Colors.brand : Colors.textSecondary}
+            />
+            <Text style={{ flex: 1, color: Colors.textSecondary, fontSize: 13, lineHeight: 19 }}>
+              J'accepte les{' '}
+              <Text style={{ color: Colors.brand, fontWeight: '600' }} onPress={() => Linking.openURL(EULA_URL)}>
+                conditions d'utilisation (EULA)
+              </Text>
+              {' '}— tolérance zéro pour tout contenu offensant ou comportement abusif — et la{' '}
+              <Text style={{ color: Colors.brand, fontWeight: '600' }} onPress={() => Linking.openURL(PRIVACY_URL)}>
+                politique de confidentialité
+              </Text>.
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={handleSend}
-            disabled={loading || !email.trim()}
+            disabled={loading || !email.trim() || !acceptedTerms}
             activeOpacity={0.85}
             style={{
               backgroundColor: Colors.amber[500],
@@ -98,7 +129,7 @@ export default function EmailScreen() {
               paddingVertical: 15,
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: (!email.trim() || loading) ? 0.5 : 1,
+              opacity: (!email.trim() || loading || !acceptedTerms) ? 0.5 : 1,
             }}
           >
             {loading
@@ -107,17 +138,6 @@ export default function EmailScreen() {
             }
           </TouchableOpacity>
         </View>
-
-        <Text style={{ color: Colors.textSecondary, fontSize: 12, textAlign: 'center', marginTop: 32, lineHeight: 18 }}>
-          En continuant, tu acceptes nos{' '}
-          <Text style={{ color: Colors.brand, fontWeight: '600' }} onPress={() => Linking.openURL(EULA_URL)}>
-            conditions d'utilisation (EULA)
-          </Text>
-          {' '}— tolérance zéro pour tout contenu offensant ou comportement abusif — et notre{' '}
-          <Text style={{ color: Colors.brand, fontWeight: '600' }} onPress={() => Linking.openURL(PRIVACY_URL)}>
-            politique de confidentialité
-          </Text>.
-        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

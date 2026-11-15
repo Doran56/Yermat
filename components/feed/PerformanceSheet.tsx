@@ -12,6 +12,7 @@ import { usePerformanceYermats, useYermatUsers } from '@/hooks/useYermats';
 import { useComments } from '@/hooks/useComments';
 import { useFollows } from '@/hooks/useFollows';
 import { Avatar } from '@/components/ui/Avatar';
+import { ReportableComment } from '@/components/moderation/ReportableComment';
 import { Badge } from '@/components/ui/Badge';
 import { Colors } from '@/constants/colors';
 import { formatRelativeDate } from '@/lib/utils';
@@ -144,13 +145,13 @@ export function PerformanceSheet({ performance }: Props) {
             <Text style={styles.noComments}>Sois le premier à commenter !</Text>
           ) : (
             comments?.map((c: any) => (
-              <View key={c.id} style={styles.commentRow}>
+              <ReportableComment key={c.id} comment={c} style={styles.commentRow}>
                 <Avatar uri={c.profiles?.avatar_url} name={c.profiles?.username ?? '?'} size={30} />
                 <View style={styles.commentBubble}>
                   <Text style={styles.commentUser}>{c.profiles?.username}</Text>
                   <Text style={styles.commentContent}>{c.content}</Text>
                 </View>
-              </View>
+              </ReportableComment>
             ))
           )}
         </View>

@@ -14,6 +14,7 @@ import { usePerformanceYermats, useYermatUsers } from '@/hooks/useYermats';
 import { useComments } from '@/hooks/useComments';
 import { useFollows } from '@/hooks/useFollows';
 import { Avatar } from '@/components/ui/Avatar';
+import { ReportableComment } from '@/components/moderation/ReportableComment';
 import { Badge } from '@/components/ui/Badge';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -232,13 +233,13 @@ export default function PerformanceDetailScreen() {
               <Text style={styles.noComments}>Sois le premier à commenter !</Text>
             ) : (
               comments?.map((c: any) => (
-                <View key={c.id} style={styles.commentRow}>
+                <ReportableComment key={c.id} comment={c} style={styles.commentRow}>
                   <Avatar uri={c.profiles?.avatar_url} name={c.profiles?.username ?? '?'} size={32} />
                   <View style={styles.commentBubble}>
                     <Text style={styles.commentUser}>{c.profiles?.username}</Text>
                     <Text style={styles.commentContent}>{c.content}</Text>
                   </View>
-                </View>
+                </ReportableComment>
               ))
             )}
           </View>
