@@ -14,6 +14,7 @@ import { usePerformanceYermats, useYermatUsers } from '@/hooks/useYermats';
 import { useComments } from '@/hooks/useComments';
 import { useFollows } from '@/hooks/useFollows';
 import { Avatar } from '@/components/ui/Avatar';
+import { TimeTag } from '@/components/ui/TimeTag';
 import { ReportableComment } from '@/components/moderation/ReportableComment';
 import { Badge } from '@/components/ui/Badge';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -166,6 +167,7 @@ export default function PerformanceDetailScreen() {
             <View style={styles.badgesRow}>
               {challenge && <Badge label={challenge.name} variant="amber" />}
               {performance.status === 'pending' && <StatusBadge status={performance.status as any} />}
+              <TimeTag timeMs={performance.time_ms} />
             </View>
 
             {/* Visibility picker — owner only, juste sous les badges */}

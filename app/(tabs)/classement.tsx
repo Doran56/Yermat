@@ -17,7 +17,7 @@ import { useFollows } from '@/hooks/useFollows';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar } from '@/components/ui/Avatar';
 import { Colors } from '@/constants/colors';
-import { formatRelativeDate } from '@/lib/utils';
+import { formatRelativeDate, formatTime } from '@/lib/utils';
 
 const GENDERS = [
   { key: null, label: 'Mixte' },
@@ -27,6 +27,7 @@ const GENDERS = [
 
 const SORTS: { key: SearchSort; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
   { key: 'date_desc', label: 'Plus récents', icon: 'time-outline' },
+  { key: 'time_asc', label: 'Temps', icon: 'stopwatch-outline' },
   { key: 'username_asc', label: 'Utilisateur A-Z', icon: 'person-outline' },
   { key: 'barname_asc', label: 'Lieu A-Z', icon: 'location-outline' },
 ];
@@ -86,7 +87,7 @@ export default function ClassementScreen() {
   const [barId, setBarId] = useState<string | null>(null);
   const [barSearch, setBarSearch] = useState('');
   const [username, setUsername] = useState('');
-  const [sort, setSort] = useState<SearchSort>('date_desc');
+  const [sort, setSort] = useState<SearchSort>('time_asc');
 
   const { data: performances, isLoading, refetch: refetchSearch } = useClassement({
     challengeTypeId, barId: null, gender, username: username.trim() || null, month, sort,
@@ -286,7 +287,7 @@ export default function ClassementScreen() {
                     <Text style={styles.listName}>{p.profiles?.username}</Text>
                     <Text style={styles.listBar} numberOfLines={1}>
                       {p.bars?.name ?? '—'} · {p.challenge_types?.name ?? ''}
-                      {' · '}{formatRelativeDate(p.created_at)}
+                      {p.time_ms > 0 ? ` · ${formatTime(p.time_ms)}` : ''} · {formatRelativeDate(p.created_at)}
                     </Text>
                   </View>
                 </TouchableOpacity>

@@ -14,7 +14,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
-import { formatRelativeDate } from '@/lib/utils';
+import { formatRelativeDate, formatTime } from '@/lib/utils';
 import * as Haptics from 'expo-haptics';
 
 export default function BarDetailScreen() {
@@ -140,7 +140,7 @@ export default function BarDetailScreen() {
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.perfUser}>{p.profiles?.username ?? 'Anonyme'}</Text>
                     <Text style={styles.perfDate}>
-                      {formatRelativeDate(p.created_at)}
+                      {p.time_ms > 0 ? `${formatTime(p.time_ms)} · ` : ''}{formatRelativeDate(p.created_at)}
                     </Text>
                   </View>
                 </TouchableOpacity>

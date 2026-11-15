@@ -39,7 +39,7 @@ serve(async (req) => {
     const {
       barId, challengeTypeId, videoUrl,
       videoStartMs, chugStartMs, chugEndMs, videoEndMs,
-      visibility = 'public', isManual = false
+      visibility = 'public', isManual = false, guardrails = false
     } = body;
 
     // Validate visibility
@@ -105,7 +105,7 @@ serve(async (req) => {
     // Verify challenge type
     const { data: challengeType, error: challengeError } = await supabase
       .from('challenge_types')
-      .select('id')
+      .select('id, volume_ml')
       .eq('id', challengeTypeId)
       .eq('is_active', true)
       .single();
@@ -121,6 +121,46 @@ serve(async (req) => {
       supabaseUrl,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
+
+    // ── Garde-fous du chrono (app iOS, App Review 1.4.3) ────────────────────
+    // Envoyés par l'app mobile (`guardrails: true`). Valeurs à garder alignées
+    // avec lib/guardrails.ts côté app.
+    if (guardrails) {
+      const MAX_VOLUME_ML = 500;
+      const MAX_ATTEMPTS_PER_24H = 3;
+      const COOLDOWN_MS = 30 * 60 * 1000;
+
+      if ((challengeType.volume_ml ?? 0) > MAX_VOLUME_ML) {
+        return new Response(
+          JSON.stringify({ error: 'Ce format n’est plus disponible : 50 cl maximum.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data: recent, error: recentError } = await supabaseServiceRole
+        .from('performances')
+        .select('created_at')
+        .eq('user_id', user.id)
+        .gte('created_at', since)
+        .order('created_at', { ascending: false });
+      if (recentError) throw recentError;
+
+      if ((recent?.length ?? 0) >= MAX_ATTEMPTS_PER_24H) {
+        return new Response(
+          JSON.stringify({ error: `Tu as atteint la limite de ${MAX_ATTEMPTS_PER_24H} Yermats chronométrés sur 24 h. Reviens plus tard 💧` }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const last = recent?.[0]?.created_at ? new Date(recent[0].created_at).getTime() : 0;
+      if (last && Date.now() - last < COOLDOWN_MS) {
+        const minutes = Math.ceil((COOLDOWN_MS - (Date.now() - last)) / 60000);
+        return new Response(
+          JSON.stringify({ error: `Laisse passer au moins 30 minutes entre deux Yermats chronométrés (encore ${minutes} min).` }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
 
     const status = isManual ? 'unverified' : 'pending';
 

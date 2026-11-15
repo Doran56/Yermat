@@ -2,6 +2,7 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { TimeTag } from '@/components/ui/TimeTag';
 import { Colors } from '@/constants/colors';
 
 // Affiche la miniature générée à la publication (voir app/perform/[barId].tsx) :
@@ -41,6 +42,7 @@ export function PerformanceThumb({
         colors={['transparent', 'rgba(0,0,0,0.6)']}
         style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', padding: 5 }]}
       >
+        <TimeTag timeMs={performance.time_ms} style={{ color: Colors.white, fontSize: 10 }} />
       </LinearGradient>
     </TouchableOpacity>
   );

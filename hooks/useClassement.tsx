@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { PerformanceWithDetails } from '@/types/database';
 import { startOfMonth, endOfMonth } from 'date-fns';
 
-export type SearchSort = 'date_desc' | 'username_asc' | 'barname_asc';
+export type SearchSort = 'time_asc' | 'date_desc' | 'username_asc' | 'barname_asc';
 
 interface SearchFilters {
   challengeTypeId: string | null;
@@ -15,9 +15,8 @@ interface SearchFilters {
 }
 
 // Recherche de Yermats avec filtres (volume, lieu, utilisateur, période) et tri
-// (date, alphabétique) — écran de parcours, pas un classement compétitif.
-// La durée des vidéos (time_ms) n'est volontairement ni affichée ni triable :
-// Yermat ne valorise jamais la vitesse à laquelle on boit (App Review 1.4.3 / 5).
+// (temps, date, alphabétique). Les garde-fous (25/50 cl uniquement, 3 essais par
+// jour, 30 min entre deux essais) sont appliqués à la publication (submit-performance).
 export function useClassement(filters: SearchFilters) {
   return useQuery({
     queryKey: [
@@ -46,7 +45,9 @@ export function useClassement(filters: SearchFilters) {
       if (filters.challengeTypeId) query = query.eq('challenge_type_id', filters.challengeTypeId);
       if (filters.barId) query = query.eq('bar_id', filters.barId);
 
-      query = query.order('created_at', { ascending: false });
+      query = filters.sort === 'time_asc'
+        ? query.order('time_ms', { ascending: true })
+        : query.order('created_at', { ascending: false });
 
       const { data, error } = await query;
       if (error) throw error;
@@ -71,7 +72,7 @@ export function useClassement(filters: SearchFilters) {
           results = [...results].sort((a, b) =>
             ((a as any).bars?.name ?? '').localeCompare((b as any).bars?.name ?? ''));
           break;
-        // 'date_desc' est déjà trié côté serveur.
+        // 'time_asc' et 'date_desc' sont déjà triés côté serveur.
       }
 
       return results;

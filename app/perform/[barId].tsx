@@ -8,6 +8,8 @@ import * as Brightness from 'expo-brightness';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import * as FileSystem from 'expo-file-system/legacy';
 import { getThumbnailAsync } from 'expo-video-thumbnails';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +18,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useReveal } from '@/context/RevealContext';
 import { useBar } from '@/hooks/useBars';
 import { useChallengeTypes } from '@/hooks/useChallengeTypes';
+import { GUARDRAILS, useAttemptQuota, formatNextAllowed } from '@/lib/guardrails';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Colors } from '@/constants/colors';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,9 +27,9 @@ type Step = 'setup' | 'record' | 'confirm';
 type RecordingPhase = 'idle' | 'recording' | 'stopping';
 
 const RULES = [
-  'Cadre la vidéo sur toi et ta gourde (ou ta bouteille d’eau)',
+  'Cadre la vidéo sur toi et ta bouteille d’eau (ou ta gourde)',
   'Lance la vidéo',
-  'Bois ton eau tranquillement, à ton rythme',
+  'Bois ton eau',
   'Arrête la vidéo quand tu as fini',
 ];
 
@@ -55,6 +58,11 @@ export default function PerformScreen() {
 
   const [step, setStep] = useState<Step>('setup');
   const [selectedChallenge, setSelectedChallenge] = useState<any>(null);
+  // Écran de sécurité : à valider avant chaque chrono.
+  const [safetyAck, setSafetyAck] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: quota } = useAttemptQuota(user?.id);
+  const quotaBlocked = !!quota && (quota.remaining === 0 || !!quota.nextAllowedAt);
   const [phase, setPhase] = useState<RecordingPhase>('idle');
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -145,6 +153,8 @@ export default function PerformScreen() {
           challengeTypeId: selectedChallenge.id,
           visibility,
           isManual: !finalUri,
+          // Active les garde-fous serveur (volume max, 3 essais / 24 h, 30 min entre deux).
+          guardrails: true,
           chugStartMs: 0,
           chugEndMs: finalMs,
           videoStartMs: 0,
@@ -267,6 +277,7 @@ export default function PerformScreen() {
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
+      queryClient.invalidateQueries({ queryKey: ['attempt-quota'] });
       showReveal({
         barName: bar?.name ?? null,
       });
@@ -331,28 +342,39 @@ export default function PerformScreen() {
             </View>
           ))}
 
-          {/* Rappel bon usage : hydratation régulière, jamais de défi de vitesse */}
-          <View style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            backgroundColor: Colors.bgElevated,
-            borderRadius: 10,
-            paddingVertical: 10,
-            paddingHorizontal: 12,
-          }}>
-            <Text style={{ fontSize: 16 }}>💧</Text>
-            <Text style={{ flex: 1, color: Colors.textSecondary, fontSize: 12, lineHeight: 16 }}>
-              Yermat n'est pas une course : bois à ton rythme et écoute ton corps. Mieux vaut boire régulièrement dans la journée que beaucoup d'un coup.
+          {/* Écran de sécurité — garde-fous du chrono (App Review 1.4.3) */}
+          <View style={{ backgroundColor: Colors.bgElevated, borderRadius: 12, padding: 14, gap: 10 }}>
+            <Text style={{ color: Colors.text, fontSize: 14, fontWeight: '700' }}>🛟 Avant de lancer le chrono</Text>
+            <Text style={{ color: Colors.textSecondary, fontSize: 12, lineHeight: 17 }}>
+              • Uniquement de l'eau, {GUARDRAILS.maxVolumeMl / 10} cl maximum.{'\n'}
+              • Arrête-toi immédiatement en cas d'inconfort (toux, nausée, gêne pour respirer).{'\n'}
+              • {GUARDRAILS.maxAttemptsPer24h} essais maximum par 24 h, et au moins {GUARDRAILS.cooldownMinutes} minutes entre deux essais.
             </Text>
+            {quota && (
+              <Text style={{ color: quotaBlocked ? Colors.error : Colors.textSecondary, fontSize: 12, fontWeight: '600' }}>
+                {quotaBlocked
+                  ? `Prochain essai possible à ${quota.nextAllowedAt ? formatNextAllowed(quota.nextAllowedAt) : '—'}`
+                  : `Essais restants sur 24 h : ${quota.remaining}/${GUARDRAILS.maxAttemptsPer24h}`}
+              </Text>
+            )}
+            <TouchableOpacity
+              onPress={() => setSafetyAck(v => !v)}
+              activeOpacity={0.8}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: safetyAck }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <Ionicons name={safetyAck ? 'checkbox' : 'square-outline'} size={20} color={safetyAck ? Colors.brand : Colors.textSecondary} />
+              <Text style={{ flex: 1, color: Colors.text, fontSize: 13 }}>J'ai lu ces consignes de sécurité</Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
 
         <View style={styles.footer}>
           <TouchableOpacity
-            onPress={() => selectedChallenge && setStep('record')}
-            disabled={!selectedChallenge}
-            style={[styles.primaryBtn, !selectedChallenge && { opacity: 0.4 }]}
+            onPress={() => selectedChallenge && safetyAck && !quotaBlocked && setStep('record')}
+            disabled={!selectedChallenge || !safetyAck || quotaBlocked}
+            style={[styles.primaryBtn, (!selectedChallenge || !safetyAck || quotaBlocked) && { opacity: 0.4 }]}
             activeOpacity={0.85}
           >
             <Text style={styles.primaryBtnText}>Je suis prêt 💧</Text>
